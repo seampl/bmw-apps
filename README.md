@@ -2,7 +2,7 @@
 
 Niezależny zestaw rozszerzeń dla BMW z MGU i iDrive 7. Projekt społecznościowy, niepowiązany z BMW. Aktualizacje mają trafiać przez jedno źródło MGU Store; identyfikatory obecnych pakietów pozostają takie same, aby nie tworzyć podwójnych instalacji. Starsze testowe ID wymagają osobnej migracji.
 
-**Status: przygotowanie do zamkniętych testów. Katalog nie został jeszcze opublikowany.** Pierwszy zestaw będzie udostępniony dopiero po weryfikacji paczek, zależności, zgodności licencji i testach na aucie.
+**Status: przygotowanie do zamkniętych testów. Katalog nie został jeszcze opublikowany.** Zestaw 0.9.39 / 1.0.45 / 1.8.4 jest przeznaczony do prywatnego testu właściciela. Publikacja publiczna pozostaje zablokowana do czasu weryfikacji licencji i zależności.
 
 ## Aplikacje
 
@@ -18,7 +18,7 @@ Wymagany działający MGU Store, kompatybilny firmware iDrive 7, cyfrowe zegary 
 
 ## Instalacja (po opublikowaniu katalogu)
 
-W MGU Store dodaj źródło GitHub `seampl/bmw-apps`, typ **Releases**. Zainstaluj wymagane narzędzia i aplikacje zgodnie z zależnościami katalogu. Nie dodawaj jednocześnie starych forków tych samych aplikacji. Jeśli używasz starszego testowego `cluster_info2`, nie jest to ten sam pakiet co `cluster_info`: zapisz ustawienia i wyłącz starą nakładkę przed instalacją nowej. Nie usuwaj automatycznie `cluster_centre2`; może nadal dostarczać temperatury. Nie obniżaj wersji komponentów tylko po to, aby wyrównać je z katalogiem. Po kolejnych wydaniach odśwież katalog i wybierz Update. Wersje są ustalane w `pins.json`; aktualizacja nie zmienia identyfikatorów pakietów.
+W MGU Store zaloguj się do GitHuba z dostępem do prywatnego repozytorium i dodaj `seampl/bmw-apps`, typ **Releases**. Najpierw sprawdź listę aplikacji, wersje i przypisane źródła, bez odinstalowywania działających komponentów. MGU Store pamięta źródło instalacji: pakiet z tym samym ID z innego źródła może być zablokowany, a usunięcie samego źródła nie przenosi własności pakietu. Migrację przeprowadź osobno po wykonaniu kopii ustawień i potwierdzeniu możliwości rollbacku. Nie instaluj zdublowanych nakładek. Jeśli używasz starszego testowego `cluster_info2`, nie jest to ten sam pakiet co `cluster_info`: zapisz ustawienia i wyłącz starą nakładkę przed instalacją nowej. Nie usuwaj automatycznie `cluster_centre2`; może nadal dostarczać temperatury. Nie obniżaj wersji komponentów tylko po to, aby wyrównać je z katalogiem. Po kolejnych wydaniach odśwież katalog i wybierz Update. Wersje są ustalane w `pins.json`; aktualizacja nie zmienia identyfikatorów pakietów.
 
 ## Zgłaszanie błędów
 
@@ -28,14 +28,14 @@ Podaj model/rocznik, wersję oprogramowania MGU, wersje trzech aplikacji i kompo
 
 Kod rozwijany osobno: [Cockpit+](https://github.com/seampl/cockpit-plus-pl), [Speed Limit](https://github.com/seampl/idrive7-custom-apps), [Cluster Info](https://github.com/seampl/idrive7-cluster-info). Bazowe projekty: [polski Cockpit+](https://github.com/bmw-apps/cockpit-plus-pl), [Cluster+](https://github.com/chyiz/idrive7-cluster-plus), [idrive-apps / renderer](https://github.com/robertnisipeanu/idrive-apps), [MGU Store](https://github.com/robertnisipeanu/mgu-store), [Cluster Info](https://github.com/eroobeeroo/idrive7-cluster-info). Zachowujemy oryginalne licencje i informacje o autorach. SDK BMW nie jest dołączane. Dane zewnętrzne i głosy mają odrębne warunki; przed udostępnieniem trzeba potwierdzić możliwość redystrybucji lub wyłączyć zewnętrzne zasoby z publicznej paczki.
 
-Katalog składany jest z ustalonych wersji; brak automatycznego pobierania nieprzetestowanych commitów z main. Zmiana pinów uruchamia build i kontrolę sum SHA-256. Publikacja następuje dopiero po jawnej akceptacji. Wymagania z manifestów są zachowane; brakujące zależności muszą być potwierdzone przed wydaniem. Build próbny z 15 grudnia używa Cockpit+ 0.9.39 po pozytywnym teście właściciela auta. Nowe parowanie QR w Speed Limit 1.0.45 jest osobnym kandydatem; pozostaje do sprawdzenia na MGU.
+Katalog składany jest z ustalonych wersji; brak automatycznego pobierania nieprzetestowanych commitów z main. Zmiana pinów uruchamia build i kontrolę sum SHA-256. Publikacja następuje dopiero po jawnej akceptacji. Wymagania z manifestów są zachowane; brakujące zależności muszą być potwierdzone przed wydaniem. Build próbny z 15 grudnia używa Cockpit+ 0.9.39 po pozytywnym teście właściciela auta. Speed Limit 1.0.45 zawiera nowe parowanie QR i zachowuje działające parowanie dwoma kodami; QR pozostaje do sprawdzenia na MGU.
 
 ## Pierwszy katalog próbny
 
 | Pakiet | Wersja |
 |---|---|
 | Cockpit+ (`id7_cockpit_plus`) | 0.9.39 |
-| Speed Limit PL (`speed_limit`) | 1.0.44 |
+| Speed Limit PL (`speed_limit`) | 1.0.45 |
 | Cluster Info PL (`cluster_info`) | 1.8.4 |
 | Cluster Render | 2.9.12 |
 | Waze-on-cluster | 2.9.11 |
@@ -50,11 +50,20 @@ Zależności spoza katalogu: `mgu-deploy` (MGU Store), `idrive7-renderd` i `mgu-
 ## Licencje i źródła wersji próbnych
 
 - [Cockpit+ 0.9.39 — kod źródłowy i GPL-3.0](https://github.com/seampl/cockpit-plus-pl/tree/v0.9.39).
-- [Speed Limit 1.0.44 — kod źródłowy i GPL-3.0](https://github.com/seampl/idrive7-custom-apps/tree/22fc7ad682e33e7b9e089485592caa6e3c4e838e).
+- [Speed Limit 1.0.45 — kod źródłowy i GPL-3.0](https://github.com/seampl/idrive7-custom-apps/tree/facf0155ebb96f6c5799c9a8f31bb4c76dd99063).
 - [Cluster Info 1.8.4 — kod źródłowy i PolyForm Noncommercial 1.0.0](https://github.com/seampl/idrive7-cluster-info/tree/98de4358ee22801265b148af2125a5ae04dab870). Dystrybucja niekomercyjna z zachowaniem wymaganych informacji licencyjnych.
 
-Powyższe nie zastępuje przeglądu licencji komponentów natywnych, danych mapowych, baz kamer i plików głosowych. Do czasu zakończenia przeglądu nie publikujemy pakietów.
+Powyższe nie zastępuje przeglądu licencji komponentów natywnych, danych mapowych, baz kamer i plików głosowych. Do czasu zakończenia przeglądu nie publikujemy pakietów publicznie.
 
 ## Uruchomienie repozytorium dystrybucyjnego
 
 Pliki `README.md`, `pins.json`, `build.py` i `.github/workflows/release.yml` znajdują się w tym repozytorium. Push buduje katalog próbny, nie publikuje go. Po sprawdzeniu wersji, praw do zasobów, zależności i testów ustaw odpowiednie flagi w `pins.json`; uruchom workflow z `publish=true`. Wydanie ma własny niezmienny tag, a katalog Store jest przełączany dopiero po wysłaniu wszystkich paczek. Kolejna aktualizacja wymaga podbicia wersji zmienionych aplikacji w ich repozytoriach, aktualizacji pinów i zatwierdzenia wydania.
+
+## Test wewnętrzny
+
+1. W ustawieniach GitHuba ustaw to repozytorium jako **Private**.
+2. W Actions uruchom **BMW Apps PL — internal test release** (`main`). Workflow wymaga prywatnego repozytorium, sprawdza pakiety i zależności oraz publikuje katalog z adresami pobierania przez uwierzytelnione API GitHuba.
+3. W MGU Store użyj konta GitHub mającego dostęp do repozytorium (Settings → Accounts). Dodaj jedno źródło `seampl/bmw-apps` typu Releases. Najpierw sprawdź sam katalog; migracja już zainstalowanych komponentów może wymagać osobnej procedury.
+4. Na postoju sprawdź parowanie QR, uruchomienie aplikacji, restart iDrive i zachowanie ustawień.
+
+Nie zmieniaj widoczności na publiczną, gdy repozytorium zawiera prywatne wydania. Niekomercyjny charakter testów nie zastępuje zgody na dalsze rozpowszechnianie zewnętrznych zasobów.
