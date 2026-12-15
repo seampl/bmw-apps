@@ -8,11 +8,11 @@
   "apps": [
     {
       "repo": "seampl/idrive7-custom-apps",
-      "commit": "22fc7ad682e33e7b9e089485592caa6e3c4e838e",
+      "commit": "facf0155ebb96f6c5799c9a8f31bb4c76dd99063",
       "id": "speed_limit",
-      "version": "1.0.44",
+      "version": "1.0.45",
       "title": "Speed Limit PL",
-      "description": "Ograniczenia prędkości online i regionalnie offline, znaki na zegarach, regulowane ostrzeżenia głosowe Zuzanny. Źródła i pokrycie zależą od danych; Blitzer Live eksperymentalny i domyślnie wyłączony."
+      "description": "Ograniczenia prędkości online i regionalnie offline, znaki na zegarach, regulowane ostrzeżenia głosowe Zuzanny. Źródła i pokrycie zależą od danych; Blitzer Live eksperymentalny i domyślnie wyłączony. Parowanie TomTom przez QR lub dwa kody."
     },
     {
       "repo": "seampl/idrive7-cluster-info",
