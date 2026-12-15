@@ -40,6 +40,7 @@ jobs:
           assert r['external_dependencies'] == p.get('approved_external_dependencies', {}), 'Unresolved or changed external dependencies'
           PY
       - uses: actions/upload-artifact@v4
+        if: github.event.repository.private || inputs.publish == true
         with:
           name: bmw-apps-dist
           path: dist/
