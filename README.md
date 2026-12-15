@@ -28,28 +28,28 @@ Podaj model/rocznik, wersję oprogramowania MGU, wersje trzech aplikacji i kompo
 
 Kod rozwijany osobno: [Cockpit+](https://github.com/seampl/cockpit-plus-pl), [Speed Limit](https://github.com/seampl/idrive7-custom-apps), [Cluster Info](https://github.com/seampl/idrive7-cluster-info). Bazowe projekty: [polski Cockpit+](https://github.com/bmw-apps/cockpit-plus-pl), [Cluster+](https://github.com/chyiz/idrive7-cluster-plus), [idrive-apps / renderer](https://github.com/robertnisipeanu/idrive-apps), [MGU Store](https://github.com/robertnisipeanu/mgu-store), [Cluster Info](https://github.com/eroobeeroo/idrive7-cluster-info). Zachowujemy oryginalne licencje i informacje o autorach. SDK BMW nie jest dołączane. Dane zewnętrzne i głosy mają odrębne warunki; przed udostępnieniem trzeba potwierdzić możliwość redystrybucji lub wyłączyć zewnętrzne zasoby z publicznej paczki.
 
-Katalog składany jest z ustalonych wersji; brak automatycznego pobierania nieprzetestowanych commitów z main. Zmiana pinów uruchamia build i kontrolę sum SHA-256. Publikacja następuje dopiero po jawnej akceptacji. Wymagania z manifestów są zachowane; brakujące zależności muszą być potwierdzone przed wydaniem. Pierwszy build próbny używa istniejącego wydania Cockpit+ 0.9.37, nie nowej niezweryfikowanej bazy natywnej.
+Katalog składany jest z ustalonych wersji; brak automatycznego pobierania nieprzetestowanych commitów z main. Zmiana pinów uruchamia build i kontrolę sum SHA-256. Publikacja następuje dopiero po jawnej akceptacji. Wymagania z manifestów są zachowane; brakujące zależności muszą być potwierdzone przed wydaniem. Build próbny z 15 grudnia używa Cockpit+ 0.9.39 po pozytywnym teście właściciela auta. Nowe parowanie QR w Speed Limit 1.0.45 jest osobnym kandydatem; pozostaje do sprawdzenia na MGU.
 
 ## Pierwszy katalog próbny
 
 | Pakiet | Wersja |
 |---|---|
-| Cockpit+ (`id7_cockpit_plus`) | 0.9.37 |
+| Cockpit+ (`id7_cockpit_plus`) | 0.9.39 |
 | Speed Limit PL (`speed_limit`) | 1.0.44 |
 | Cluster Info PL (`cluster_info`) | 1.8.4 |
-| Cluster Render | 2.9.11 |
-| Waze-on-cluster | 2.9.9 |
+| Cluster Render | 2.9.12 |
+| Waze-on-cluster | 2.9.11 |
 | cockpit-fullview | 1.1.0 |
 | mgu-render | 0.6.26 |
-| Maps on cluster (opcjonalna aplikacja) | 0.6.18 |
+| Maps on cluster (opcjonalna aplikacja) | 0.7.3 |
 
-Cockpit+ 0.9.38 i nowe komponenty natywne są na gałęziach integracyjnych; nie są częścią tej paczki. Numery komponentów dystrybucji Cockpit+ nie są numerami upstream.
+Cockpit+ 0.9.39 zawiera nową bazę komponentów natywnych oraz poprawki recovery; wydanie 0.9.37 pozostaje dostępne do przywrócenia. Numery komponentów dystrybucji Cockpit+ nie są numerami upstream.
 
 Zależności spoza katalogu: `mgu-deploy` (MGU Store), `idrive7-renderd` i `mgu-inputgate`. Przed pierwszym wydaniem trzeba potwierdzić ich zgodne wersje oraz test instalacji na postoju.
 
 ## Licencje i źródła wersji próbnych
 
-- [Cockpit+ 0.9.37 — kod źródłowy i GPL-3.0](https://github.com/seampl/cockpit-plus-pl/tree/v0.9.37).
+- [Cockpit+ 0.9.39 — kod źródłowy i GPL-3.0](https://github.com/seampl/cockpit-plus-pl/tree/v0.9.39).
 - [Speed Limit 1.0.44 — kod źródłowy i GPL-3.0](https://github.com/seampl/idrive7-custom-apps/tree/22fc7ad682e33e7b9e089485592caa6e3c4e838e).
 - [Cluster Info 1.8.4 — kod źródłowy i PolyForm Noncommercial 1.0.0](https://github.com/seampl/idrive7-cluster-info/tree/98de4358ee22801265b148af2125a5ae04dab870). Dystrybucja niekomercyjna z zachowaniem wymaganych informacji licencyjnych.
 
