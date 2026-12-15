@@ -1,0 +1,103 @@
+name: BMW Apps PL — internal test release
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bmw-apps-catalog
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    if: github.repository == 'seampl/bmw-apps' && github.ref == 'refs/heads/main'
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Require private repository
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO" --jq .private)" = true || { echo "::error::Set the repository to Private before publishing internal packages"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: tag
+        run: echo "value=internal-${GITHUB_SHA:0:12}" >> "$GITHUB_OUTPUT"
+      - name: Build pinned packages
+        env:
+          TAG: ${{ steps.tag.outputs.value }}
+        run: python3 build.py --repo "$GH_REPO" --tag "$TAG" --output dist
+      - name: Check candidate identities and dependencies
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, re, tarfile
+          from pathlib import Path
+          d = Path('dist')
+          entries = json.loads((d / 'catalog.json').read_text())['components']
+          ids = {e['id']: e for e in entries}
+          assert len(ids) == len(entries), 'Duplicate IDs'
+          expected = {'id7_cockpit_plus': '0.9.39', 'speed_limit': '1.0.45', 'cluster_info': '1.8.4', 'cluster-render': '2.9.12', 'waze-on-cluster': '2.9.11', 'cockpit-fullview': '1.1.0', 'robertn_waze_cluster': '0.7.3'}
+          for k, version in expected.items():
+              assert ids[k]['version'] == version, (k, ids[k]['version'], version)
+          def version(v):
+              assert re.fullmatch(r'\d+\.\d+\.\d+', v), v
+              return tuple(map(int, v.split('.')))
+          for e in entries:
+              a = e['artifact']
+              p = d / a['name']
+              assert p.parent == d and p.stat().st_size == a['size']
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == a['sha256']
+              for dep, required in e.get('requires', {}).items():
+                  if dep in ids:
+                      assert version(ids[dep]['version']) >= version(required), (e['id'], dep, required, ids[dep]['version'])
+          with tarfile.open(d / ids['speed_limit']['artifact']['name'], 'r:gz') as t:
+              names = {m.name.removeprefix('./') for m in t.getmembers()}
+              assert 'package/javascript/pair_screen.js' in names, 'Missing QR implementation'
+          report = json.loads((d / 'release-report.json').read_text())
+          print('External dependencies (check on target car):', report['external_dependencies'])
+          PY
+      - name: Publish internal release with authenticated package URLs
+        env:
+          TAG: ${{ steps.tag.outputs.value }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO" --jq .private)" = true
+          shopt -s nullglob
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release already exists; inspect it rather than replacing an immutable version"
+            exit 1
+          fi
+          assets=(dist/*.tgz dist/*.png dist/mgu-store.json dist/release-report.json)
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "BMW Apps PL — test wewnętrzny $TAG" --notes "Kandydat do testu na własnym samochodzie. Nie udostępniać dalej. Cockpit+ 0.9.39, Speed Limit 1.0.45, Cluster Info 1.8.4. QR i migracja źródła wymagają weryfikacji." "${assets[@]}"
+          RELEASE_ID=$(gh api --paginate "repos/$GH_REPO/releases" --jq ".[] | select(.tag_name == \"$TAG\") | .id")
+          test -n "$RELEASE_ID"
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID/assets?per_page=100" > assets.json
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p = Path('dist/catalog.json')
+          catalog = json.loads(p.read_text())
+          assets = {a['name']: a for a in json.loads(Path('assets.json').read_text())}
+          for e in catalog['components']:
+              a = e['artifact']
+              uploaded = assets[a['name']]
+              assert uploaded['size'] == a['size']
+              assert uploaded['url'].startswith('https://api.github.com/repos/' + os.environ['GH_REPO'] + '/releases/assets/')
+              if uploaded.get('digest'):
+                  assert uploaded['digest'] == 'sha256:' + a['sha256']
+              a['url'] = uploaded['url']
+          p.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + '\n')
+          PY
+          gh release upload "$TAG" dist/catalog.json
+          test "$(gh api "repos/$GH_REPO" --jq .private)" = true
+          gh release edit "$TAG" --draft=false --latest=false
+          icons=(dist/*.png)
+          if gh release view catalog >/dev/null 2>&1; then
+            if (("${#icons[@]}")); then gh release upload catalog "${icons[@]}" --clobber; fi
+            gh release upload catalog dist/catalog.json --clobber
+          else
+            gh release create catalog --target "$GITHUB_SHA" --draft --title "BMW Apps PL — katalog wewnętrzny" --notes "Prywatne źródło MGU Store do testów właściciela." dist/catalog.json "${icons[@]}"
+            gh release edit catalog --draft=false --latest=false
+          fi
+          gh release view catalog --json tagName,isDraft,url
