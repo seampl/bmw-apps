@@ -2,7 +2,7 @@
 
 Niezależny zestaw rozszerzeń dla BMW z MGU i iDrive 7. Projekt społecznościowy, niepowiązany z BMW. Aktualizacje mają trafiać przez jedno źródło MGU Store; identyfikatory obecnych pakietów pozostają takie same, aby nie tworzyć podwójnych instalacji. Starsze testowe ID wymagają osobnej migracji.
 
-**Status: przygotowanie do zamkniętych testów. Katalog nie został jeszcze opublikowany.** Zestaw 0.9.39 / 1.0.45 / 1.8.4 jest przeznaczony do prywatnego testu właściciela. Publikacja publiczna pozostaje zablokowana do czasu weryfikacji licencji i zależności.
+**Status: pierwsza stabilna baza zatwierdzona przez właściciela 16 grudnia 2026. Publikacja prywatnego katalogu pozostaje do wykonania.** Zestaw 0.9.39 / 1.0.45 / 1.8.4 jest przeznaczony do prywatnego testu właściciela. Publikacja publiczna pozostaje zablokowana do czasu weryfikacji licencji i zależności.
 
 ## Aplikacje
 
@@ -28,7 +28,7 @@ Podaj model/rocznik, wersję oprogramowania MGU, wersje trzech aplikacji i kompo
 
 Kod rozwijany osobno: [Cockpit+](https://github.com/seampl/cockpit-plus-pl), [Speed Limit](https://github.com/seampl/idrive7-custom-apps), [Cluster Info](https://github.com/seampl/idrive7-cluster-info). Bazowe projekty: [polski Cockpit+](https://github.com/bmw-apps/cockpit-plus-pl), [Cluster+](https://github.com/chyiz/idrive7-cluster-plus), [idrive-apps / renderer](https://github.com/robertnisipeanu/idrive-apps), [MGU Store](https://github.com/robertnisipeanu/mgu-store), [Cluster Info](https://github.com/eroobeeroo/idrive7-cluster-info). Zachowujemy oryginalne licencje i informacje o autorach. SDK BMW nie jest dołączane. Dane zewnętrzne i głosy mają odrębne warunki; przed udostępnieniem trzeba potwierdzić możliwość redystrybucji lub wyłączyć zewnętrzne zasoby z publicznej paczki.
 
-Katalog składany jest z ustalonych wersji; brak automatycznego pobierania nieprzetestowanych commitów z main. Zmiana pinów uruchamia build i kontrolę sum SHA-256. Publikacja następuje dopiero po jawnej akceptacji. Wymagania z manifestów są zachowane; brakujące zależności muszą być potwierdzone przed wydaniem. Build próbny z 15 grudnia używa Cockpit+ 0.9.39 po pozytywnym teście właściciela auta. Speed Limit 1.0.45 zawiera nowe parowanie QR i zachowuje działające parowanie dwoma kodami; QR pozostaje do sprawdzenia na MGU.
+Katalog składany jest z ustalonych wersji; brak automatycznego pobierania nieprzetestowanych commitów z main. Zmiana pinów uruchamia build i kontrolę sum SHA-256. Publikacja następuje dopiero po jawnej akceptacji. Wymagania z manifestów są zachowane; brakujące zależności muszą być potwierdzone przed wydaniem. Build próbny z 15 grudnia używa Cockpit+ 0.9.39 po pozytywnym teście właściciela auta. Speed Limit 1.0.45 zawiera nowe parowanie QR i zachowuje działające parowanie dwoma kodami; QR i automatyczne uzupełnianie sesji na stronie potwierdzono w samochodzie 16 grudnia 2026. Odczyt odstępu w Cluster Info 1.8.4 również potwierdzono w M340i bez radaru ACC.
 
 ## Pierwszy katalog próbny
 
