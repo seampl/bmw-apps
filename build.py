@@ -86,7 +86,8 @@ def build_app(pin, work, out, base):
             raise ValueError("SDK layout changed; inspect " + pin["repo"])
         source = source.replace(line + "\n", "")
     script.write_text(source, encoding="utf-8")
-    run("python3", str(script), "--language", "en", pin["id"], cwd=folder)
+    profile = ["--portable"] if pin["id"] == "speed_limit" else []
+    run("python3", str(script), "--language", "en", *profile, pin["id"], cwd=folder)
     name = f'{pin["id"]}@{pin["version"]}.tgz'
     package = folder / "dist" / name
     with tarfile.open(package, "r:gz") as t:

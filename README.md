@@ -2,7 +2,9 @@
 
 Niezależny zestaw rozszerzeń dla BMW z MGU i iDrive 7. Projekt społecznościowy, niepowiązany z BMW. Aktualizacje mają trafiać przez jedno źródło MGU Store; identyfikatory obecnych pakietów pozostają takie same, aby nie tworzyć podwójnych instalacji.
 
-**Wydanie dla testerów • Cockpit+ 0.9.39 / Speed Limit PL 1.0.46 / Cluster Info 1.8.4**
+**Wydanie dla testerów • Cockpit+ 0.9.39 / Speed Limit PL 1.0.47 / Cluster Info 1.8.4**
+
+Wersja 1.0.47 poprawia zgodność ze starszymi MGU: odczyt selektora w ręcznym teście audio opiera się na subskrypcjach. Brak danych selektora pozostawia ręczny test niedostępny.
 
 W Speed Limit PL włącz wyświetlanie na zegarach i ostrzeżenia. Mapa Polski, fotoradary i 230 kierunkowych wjazdów OPP działają offline. Ostrzeżenie dotyczy wjazdu, bez obliczania średniej. Baza OSM z 20.12.2026 nie potwierdza aktywności wszystkich urządzeń. TomTom wymaga klucza API i połączenia internetowego MGU.
 
@@ -32,7 +34,7 @@ Podaj model/rocznik, wersję oprogramowania MGU, wersje trzech aplikacji i kompo
 | Pakiet | Wersja |
 |---|---|
 | Cockpit+ (`id7_cockpit_plus`) | 0.9.39 |
-| Speed Limit PL (`speed_limit`) | 1.0.46 |
+| Speed Limit PL (`speed_limit`) | 1.0.47 |
 | Cluster Info PL (`cluster_info`) | 1.8.4 |
 | Cluster Render | 2.9.12 |
 | Waze-on-cluster | 2.9.11 |
@@ -47,7 +49,7 @@ Zależności spoza katalogu: `mgu-deploy` (MGU Store), `idrive7-renderd` i `mgu-
 ## Licencje i źródła wersji próbnych
 
 - [Cockpit+ 0.9.39 — kod źródłowy i GPL-3.0](https://github.com/seampl/cockpit-plus-pl/tree/v0.9.39).
-- [Speed Limit 1.0.46 — kod źródłowy i GPL-3.0](https://github.com/seampl/idrive7-custom-apps/tree/9412f6a88ab54715ac834881488a2f4c36355160).
+- [Speed Limit 1.0.47 — kod źródłowy i GPL-3.0](https://github.com/seampl/idrive7-custom-apps/tree/4617197065657db8b0f206b06495ba441109e571).
 - [Cluster Info 1.8.4 — kod źródłowy i PolyForm Noncommercial 1.0.0](https://github.com/seampl/idrive7-cluster-info/tree/98de4358ee22801265b148af2125a5ae04dab870). Dystrybucja niekomercyjna z zachowaniem wymaganych informacji licencyjnych.
 
 
