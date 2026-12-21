@@ -1,6 +1,9 @@
 name: BMW Apps PL — internal test release
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/internal-test.yml']
 permissions:
   contents: write
 concurrency:
@@ -9,7 +12,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    if: github.repository == 'seampl/bmw-apps' && github.ref == 'refs/heads/main'
+    if: github.repository == 'seampl/bmw-apps' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish Speed Limit PL 1.0.46 to private testers from 9412f6a88ab5')
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
