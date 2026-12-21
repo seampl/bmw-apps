@@ -1,6 +1,9 @@
 name: BMW Apps PL — internal test release
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['pins.json']
 permissions:
   contents: write
 concurrency:
@@ -9,7 +12,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-24.04
-    if: github.repository == 'seampl/bmw-apps' && github.ref == 'refs/heads/main'
+    if: github.repository == 'seampl/bmw-apps' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Publish Speed Limit PL 1.0.46 to private testers from 9412f6a88ab5')
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -37,7 +40,7 @@ jobs:
           entries = json.loads((d / 'catalog.json').read_text())['components']
           ids = {e['id']: e for e in entries}
           assert len(ids) == len(entries), 'Duplicate IDs'
-          expected = {'id7_cockpit_plus': '0.9.39', 'speed_limit': '1.0.45', 'cluster_info': '1.8.4', 'cluster-render': '2.9.12', 'waze-on-cluster': '2.9.11', 'cockpit-fullview': '1.1.0', 'robertn_waze_cluster': '0.7.3'}
+          expected = {'id7_cockpit_plus': '0.9.39', 'speed_limit': '1.0.46', 'cluster_info': '1.8.4', 'cluster-render': '2.9.12', 'waze-on-cluster': '2.9.11', 'cockpit-fullview': '1.1.0', 'robertn_waze_cluster': '0.7.3'}
           for k, version in expected.items():
               assert ids[k]['version'] == version, (k, ids[k]['version'], version)
           def version(v):
@@ -53,6 +56,10 @@ jobs:
                       assert version(ids[dep]['version']) >= version(required), (e['id'], dep, required, ids[dep]['version'])
           with tarfile.open(d / ids['speed_limit']['artifact']['name'], 'r:gz') as t:
               names = {m.name.removeprefix('./') for m in t.getmembers()}
+              for filename in ('poland.js', 'poland_data.js', 'poland_cameras.js', 'poland.pack', 'voice_average_speed.pcmgz'):
+                  assert 'package/javascript/' + filename in names, filename
+              pl = next(m for m in t.getmembers() if m.name.removeprefix('./') == 'package/javascript/poland.pack')
+              assert hashlib.sha256(t.extractfile(pl).read()).hexdigest() == '7ae083666c3bc88b41f519a79b40153f796ef8057167ad249e9d8609f44ca323'
               assert 'package/javascript/pair_screen.js' in names, 'Missing QR implementation'
           report = json.loads((d / 'release-report.json').read_text())
           print('External dependencies (check on target car):', report['external_dependencies'])
@@ -69,7 +76,7 @@ jobs:
             exit 1
           fi
           assets=(dist/*.tgz dist/*.png dist/mgu-store.json dist/release-report.json)
-          gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "BMW Apps PL — test wewnętrzny $TAG" --notes "Kandydat do testu na własnym samochodzie. Nie udostępniać dalej. Cockpit+ 0.9.39, Speed Limit 1.0.45, Cluster Info 1.8.4. QR i migracja źródła wymagają weryfikacji." "${assets[@]}"
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "BMW Apps PL — test wewnętrzny $TAG" --notes "Polska offline, fotoradary i ostrzeżenia o wjeździe na OPP. Cockpit+ 0.9.39, Speed Limit 1.0.46, Cluster Info 1.8.4. Włącz wyświetlanie i ostrzeżenia w ustawieniach Speed Limit PL." "${assets[@]}"
           RELEASE_ID=$(gh api --paginate "repos/$GH_REPO/releases" --jq ".[] | select(.tag_name == \"$TAG\") | .id")
           test -n "$RELEASE_ID"
           gh api "repos/$GH_REPO/releases/$RELEASE_ID/assets?per_page=100" > assets.json

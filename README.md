@@ -2,7 +2,9 @@
 
 Niezależny zestaw rozszerzeń dla BMW z MGU i iDrive 7. Projekt społecznościowy, niepowiązany z BMW. Aktualizacje mają trafiać przez jedno źródło MGU Store; identyfikatory obecnych pakietów pozostają takie same, aby nie tworzyć podwójnych instalacji. Starsze testowe ID wymagają osobnej migracji.
 
-**Status: pierwsza stabilna baza zatwierdzona przez właściciela 16 grudnia 2026. Publikacja prywatnego katalogu pozostaje do wykonania.** Zestaw 0.9.39 / 1.0.45 / 1.8.4 jest przeznaczony do prywatnego testu właściciela. Publikacja publiczna pozostaje zablokowana do czasu weryfikacji licencji i zależności.
+**Wydanie dla testerów • Cockpit+ 0.9.39 / Speed Limit PL 1.0.46 / Cluster Info 1.8.4**
+
+W Speed Limit PL włącz wyświetlanie na zegarach i ostrzeżenia. Mapa Polski, fotoradary i 230 kierunkowych wjazdów OPP działają offline. Ostrzeżenie dotyczy wjazdu, bez obliczania średniej. Baza OSM z 20.12.2026 nie potwierdza aktywności wszystkich urządzeń. TomTom wymaga klucza API i połączenia internetowego MGU.
 
 ## Aplikacje
 
@@ -30,12 +32,12 @@ Kod rozwijany osobno: [Cockpit+](https://github.com/seampl/cockpit-plus-pl), [Sp
 
 Katalog składany jest z ustalonych wersji; brak automatycznego pobierania nieprzetestowanych commitów z main. Zmiana pinów uruchamia build i kontrolę sum SHA-256. Publikacja następuje dopiero po jawnej akceptacji. Wymagania z manifestów są zachowane; brakujące zależności muszą być potwierdzone przed wydaniem. Build próbny z 15 grudnia używa Cockpit+ 0.9.39 po pozytywnym teście właściciela auta. Speed Limit 1.0.45 zawiera nowe parowanie QR i zachowuje działające parowanie dwoma kodami; QR i automatyczne uzupełnianie sesji na stronie potwierdzono w samochodzie 16 grudnia 2026. Odczyt odstępu w Cluster Info 1.8.4 również potwierdzono w M340i bez radaru ACC.
 
-## Pierwszy katalog próbny
+## Katalog testerów
 
 | Pakiet | Wersja |
 |---|---|
 | Cockpit+ (`id7_cockpit_plus`) | 0.9.39 |
-| Speed Limit PL (`speed_limit`) | 1.0.45 |
+| Speed Limit PL (`speed_limit`) | 1.0.46 |
 | Cluster Info PL (`cluster_info`) | 1.8.4 |
 | Cluster Render | 2.9.12 |
 | Waze-on-cluster | 2.9.11 |
@@ -50,7 +52,7 @@ Zależności spoza katalogu: `mgu-deploy` (MGU Store), `idrive7-renderd` i `mgu-
 ## Licencje i źródła wersji próbnych
 
 - [Cockpit+ 0.9.39 — kod źródłowy i GPL-3.0](https://github.com/seampl/cockpit-plus-pl/tree/v0.9.39).
-- [Speed Limit 1.0.45 — kod źródłowy i GPL-3.0](https://github.com/seampl/idrive7-custom-apps/tree/facf0155ebb96f6c5799c9a8f31bb4c76dd99063).
+- [Speed Limit 1.0.46 — kod źródłowy i GPL-3.0](https://github.com/seampl/idrive7-custom-apps/tree/9412f6a88ab54715ac834881488a2f4c36355160).
 - [Cluster Info 1.8.4 — kod źródłowy i PolyForm Noncommercial 1.0.0](https://github.com/seampl/idrive7-cluster-info/tree/98de4358ee22801265b148af2125a5ae04dab870). Dystrybucja niekomercyjna z zachowaniem wymaganych informacji licencyjnych.
 
 Powyższe nie zastępuje przeglądu licencji komponentów natywnych, danych mapowych, baz kamer i plików głosowych. Do czasu zakończenia przeglądu nie publikujemy pakietów publicznie.
