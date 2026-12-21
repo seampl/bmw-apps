@@ -1,0 +1,102 @@
+name: BMW Apps PL — temporary public Speed Limit test
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/public-speed-limit-test.yml']
+permissions:
+  contents: write
+concurrency:
+  group: bmw-apps-catalog
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'seampl/bmw-apps' && github.event.head_commit.message == 'Publish temporary public Speed Limit PL 1.0.47 test'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Confirm public test repository
+        run: test "$(gh api "repos/$GH_REPO" --jq .private)" = false
+      - name: Build and verify only Speed Limit
+        run: |
+          echo "TAG=speed-limit-test-1.0.47-${GITHUB_SHA:0:12}" >> "$GITHUB_ENV"
+          python3 - <<'PY'
+          import hashlib, json, os, tarfile, tempfile
+          from pathlib import Path
+          from build import build_app, read, write
+          pin = next(x for x in read(Path('pins.json'))['apps'] if x['id'] == 'speed_limit')
+          assert pin['version'] == '1.0.47'
+          assert pin['commit'] == '4617197065657db8b0f206b06495ba441109e571'
+          out = Path('dist').resolve()
+          out.mkdir()
+          tag = 'speed-limit-test-1.0.47-' + os.environ['GITHUB_SHA'][:12]
+          base = 'https://github.com/' + os.environ['GH_REPO'] + '/releases/download/' + tag
+          with tempfile.TemporaryDirectory() as work:
+              entry = build_app(pin, Path(work), out, base)
+          with tarfile.open(out / entry['artifact']['name'], 'r:gz') as t:
+              members = {m.name.removeprefix('./'): m for m in t.getmembers()}
+              manifest = json.load(t.extractfile(members['package/manifest.json']))
+              assert manifest['proxies']['de.bmw.infrastructure.VehicleInformation']['attributes'] == {'statusGearboxDrive': 's', 'DataPowerTrain2': 's'}
+              assert hashlib.sha256(t.extractfile(members['package/javascript/poland.pack']).read()).hexdigest() == '7ae083666c3bc88b41f519a79b40153f796ef8057167ad249e9d8609f44ca323'
+              for name in ('poland.js','poland_data.js','poland_cameras.js','pair_screen.js','voice_average_speed.pcmgz'):
+                  assert 'package/javascript/' + name in members, name
+          write(out / 'speed-limit-entry.json', entry)
+          PY
+      - name: Prepare catalog without changing other versions
+        run: |
+          gh release download catalog --pattern catalog.json --output old-catalog.json
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+          from build import read, write
+          catalog = read(Path('old-catalog.json'))
+          replacement = read(Path('dist/speed-limit-entry.json'))
+          assert catalog['schema'] == 2
+          entries = catalog['components']
+          ids = {e['id']: e for e in entries}
+          assert len(ids) == len(entries)
+          assert ids['speed_limit']['version'] == '1.0.46'
+          assert ids['id7_cockpit_plus']['version'] == '0.9.39'
+          assert ids['cluster_info']['version'] == '1.8.4'
+          assert ids['cluster-render']['version'] == '2.9.12'
+          repo = os.environ['GH_REPO']
+          for i, e in enumerate(entries):
+              if e['id'] == 'speed_limit':
+                  assert e.get('iconSha256') == replacement.get('iconSha256')
+                  entries[i] = replacement
+                  continue
+              a = e['artifact']
+              match = re.fullmatch(r'https://api.github.com/repos/' + re.escape(repo) + r'/releases/assets/(\d+)', a['url'])
+              if match:
+                  meta = json.loads(subprocess.check_output(['gh', 'api', 'repos/' + repo + '/releases/assets/' + match[1]]))
+                  assert meta['name'] == a['name'] and meta['size'] == a['size']
+                  if meta.get('digest'):
+                      assert meta['digest'] == 'sha256:' + a['sha256']
+                  a['url'] = meta['browser_download_url']
+              assert a['url'].startswith('https://github.com/' + repo + '/releases/download/')
+          write(Path('dist/catalog.json'), catalog)
+          print('Public test catalog:', [(e['id'], e['version']) for e in entries])
+          PY
+      - name: Publish new test artifact and verify anonymous download
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO" --jq .private)" = false
+          gh release create "$TAG" --target "$GITHUB_SHA" --draft --title "Speed Limit PL 1.0.47 — test zgodności X3" --notes "Tymczasowy test publiczny. Pozostałe aplikacje i ich wersje bez zmian." dist/speed_limit@1.0.47.tgz
+          gh release edit "$TAG" --draft=false --latest=false
+          curl --retry 3 -fLsS "https://github.com/$GH_REPO/releases/download/$TAG/speed_limit@1.0.47.tgz" -o anonymous.tgz
+          cmp dist/speed_limit@1.0.47.tgz anonymous.tgz
+          test "$(gh api "repos/$GH_REPO" --jq .private)" = false
+          gh release upload catalog dist/catalog.json --clobber
+          curl --retry 3 -fLsS "https://github.com/$GH_REPO/releases/download/catalog/catalog.json" -o anonymous-catalog.json
+          cmp dist/catalog.json anonymous-catalog.json
+          python3 - <<'PY'
+          import json
+          e = next(e for e in json.load(open('anonymous-catalog.json'))['components'] if e['id'] == 'speed_limit')
+          assert e['version'] == '1.0.47'
+          print('Anonymous catalog and package verified:', e['version'], e['artifact']['url'])
+          PY
