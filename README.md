@@ -57,3 +57,7 @@ Zależności spoza katalogu: `mgu-deploy` (MGU Store), `idrive7-renderd` i `mgu-
 
 Pliki `README.md`, `pins.json`, `build.py` i `.github/workflows/release.yml` znajdują się w tym repozytorium. Push buduje katalog próbny, nie publikuje go. Po sprawdzeniu wersji, praw do zasobów, zależności i testów ustaw odpowiednie flagi w `pins.json`; uruchom workflow z `publish=true`. Wydanie ma własny niezmienny tag, a katalog Store jest przełączany dopiero po wysłaniu wszystkich paczek. Kolejna aktualizacja wymaga podbicia wersji zmienionych aplikacji w ich repozytoriach, aktualizacji pinów i zatwierdzenia wydania.
 
+
+## RideTube (integracja próbna)
+
+RideTube — niezależny klient YouTube dla iDrive 7. Kandydat 0.7.4 i jego paczki z upstreamowego wydania `catalog` są przypięte w `pins.json`, lecz nie wchodzą jeszcze do katalogu instalacyjnego. Przygotowano import dodatkowego katalogu wydania z kontrolą wersji, SHA256, kolizji nazw i identyfikatorów oraz odrębnym zatwierdzeniem dystrybucji i trybu postoju. Stan i kryteria odbioru: [docs/ridetube.md](docs/ridetube.md).
