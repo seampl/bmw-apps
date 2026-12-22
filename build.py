@@ -114,6 +114,54 @@ def build_app(pin, work, out, base):
         shutil.copyfile(app / "icon.png", out / icon)
         entry.update(icon=icon, iconSha256=sha(out / icon))
     return entry
+def fetch_optional_catalog(pin, out, base, reserved_ids):
+    if pin.get("status") != "approved":
+        raise ValueError("Optional catalog not approved")
+    if pin.get("parked_video_verified") is not True or pin.get("redistribution_reviewed") is not True:
+        raise ValueError("Optional catalog requires safety and redistribution review")
+    repo, tag = pin["repo"], pin["tag"]
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo) or not re.fullmatch(r"[\w.-]+", tag):
+        raise ValueError("Invalid optional catalog source")
+    digest = pin["catalog_sha256"]
+    if not re.fullmatch(r"[a-f0-9]{64}", digest):
+        raise ValueError("Optional catalog must have a pinned SHA256")
+    origin = f"https://github.com/{repo}/releases/download/{tag}"
+    with tempfile.TemporaryDirectory() as d:
+        folder = Path(d)
+        catalog = folder / "catalog.json"
+        download(origin + "/catalog.json", catalog, expected=digest)
+        data = read(catalog)
+        entries = data.get("components")
+        if data.get("schema") != 2 or not isinstance(entries, list):
+            raise ValueError("Invalid optional catalog schema")
+        identities = {e["id"]: e["version"] for e in entries}
+        if len(identities) != len(entries) or identities != pin["components"] or pin["id"] not in identities:
+            raise ValueError("Unexpected optional catalog components")
+        if set(identities) & reserved_ids:
+            raise ValueError("Optional catalog duplicates an existing component")
+        names = {"catalog.json", "mgu-store.json", "release-report.json"}
+        for e in entries:
+            a = e["artifact"]
+            name = filename(a["name"])
+            if name in names or (out / name).exists() or not name.endswith(".tgz"):
+                raise ValueError("Optional artifact collision or invalid type: " + name)
+            if a["url"] != origin + "/" + name or not re.fullmatch(r"[a-f0-9]{64}", a["sha256"]):
+                raise ValueError("Unpinned optional artifact: " + name)
+            download(a["url"], folder / name, a["sha256"], a["size"])
+            e["artifact"] = artifact(folder / name, base)
+            names.add(name)
+            if e.get("icon"):
+                icon = filename(e["icon"])
+                if icon in names or (out / icon).exists() or not icon.endswith(".png"):
+                    raise ValueError("Optional icon collision or invalid type: " + icon)
+                if not re.fullmatch(r"[a-f0-9]{64}", e.get("iconSha256", "")):
+                    raise ValueError("Missing optional icon hash: " + icon)
+                download(origin + "/" + icon, folder / icon, e["iconSha256"])
+                names.add(icon)
+        for name in sorted(names - {"catalog.json", "mgu-store.json", "release-report.json"}):
+            shutil.copyfile(folder / name, out / name)
+        return entries
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo", required=True)
@@ -130,6 +178,12 @@ def main():
         entries = fetch_cockpit(pins["cockpit"], out, base)
         for pin in pins["apps"]:
             entries.append(build_app(pin, Path(d), out, base))
+    pending = []
+    for pin in pins.get("optional_catalogs", []):
+        if pin.get("status") == "pending":
+            pending.append(pin["id"])
+            continue
+        entries.extend(fetch_optional_catalog(pin, out, base, {e["id"] for e in entries}))
     ids = [e["id"] for e in entries]
     if len(ids) != len(set(ids)) or not {"id7_cockpit_plus", "speed_limit", "cluster_info"} <= set(ids):
         raise ValueError("Catalog missing apps or has duplicate IDs")
@@ -140,7 +194,7 @@ def main():
     entries.sort(key=lambda e: (e["kind"] != "tool", e["id"]))
     write(out / "catalog.json", {"schema": 2, "components": entries})
     write(out / "mgu-store.json", {"apps": {e["id"]: {k: e[k] for k in ("title", "description", "author", "icon", "iconSha256") if k in e} for e in entries if e["kind"] == "app"}})
-    write(out / "release-report.json", {"pins": pins, "external_dependencies": missing})
+    write(out / "release-report.json", {"pins": pins, "external_dependencies": missing, "pending_optional_apps": pending})
     print("Unified catalog:", ", ".join(e["id"] + " " + e["version"] for e in entries))
 if __name__ == "__main__":
     main()
