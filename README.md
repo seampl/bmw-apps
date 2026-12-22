@@ -60,4 +60,4 @@ Pliki `README.md`, `pins.json`, `build.py` i `.github/workflows/release.yml` zna
 
 ## RideTube (integracja próbna)
 
-RideTube — niezależny klient YouTube dla iDrive 7. Kandydat 0.7.4 jest przypięty w `pins.json`, lecz nie wchodzi jeszcze do katalogu instalacyjnego. Przygotowano import dodatkowego katalogu wydania z kontrolą wersji, SHA256, kolizji nazw i identyfikatorów oraz odrębnym zatwierdzeniem dystrybucji i trybu postoju. Stan i kryteria odbioru: [docs/ridetube.md](docs/ridetube.md).
+RideTube — niezależny klient YouTube dla iDrive 7. Kandydat 0.7.4 i jego paczki z upstreamowego wydania `catalog` są przypięte w `pins.json`, lecz nie wchodzą jeszcze do katalogu instalacyjnego. Przygotowano import dodatkowego katalogu wydania z kontrolą wersji, SHA256, kolizji nazw i identyfikatorów oraz odrębnym zatwierdzeniem dystrybucji i trybu postoju. Stan i kryteria odbioru: [docs/ridetube.md](docs/ridetube.md).

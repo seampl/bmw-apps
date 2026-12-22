@@ -2,7 +2,11 @@
 
 Źródło: https://github.com/JustAnotherPU/ridetube/tree/v0.7.4 (GPL-3.0-or-later). Kandydat: aplikacja 0.7.4, usługa 0.5.15. Manifest aplikacji przewiduje język polski. Własne pakiety aplikacji, usługi i Node.js wymagają osobnego sprawdzenia; MGU Store zapewnia również mgu-render, mgu-deploy, mgu-python, mgu-inputgate i dostęp do internetu przez mgu-uplink.
 
-Na 22.12.2026 API GitHub nie zwróciło assetów wydania v0.7.4. Nie importujemy niezweryfikowanych plików i nie zmieniamy istniejących wersji ani katalogu dla testerów. Kandydat ma status pending, więc nie jest instalowalny z naszej dystrybucji.
+Na 22.12.2026 wydanie wersjonowane v0.7.4 nie zawiera paczek, lecz osobne wydanie `catalog` zawiera właściwe archiwa. Ich nazwy, rozmiary i SHA256 z API zostały przypięte w `pins.json`. Zestaw obejmuje aplikację, usługę i Node.js; opcjonalnego narzędzia dotykowego renderera nie importujemy. Wymagania z manifestów: mgu-deploy 0.7.0, mgu-python 1.0.2, mgu-render 0.6.11 i mgu-inputgate 1.0.0. Nasz zestaw ma renderer 0.6.26; zgodność funkcjonalna wymaga testu. Kandydat pozostaje pending do weryfikacji archiwów i trybu postoju; katalog testerów pozostaje bez zmian.
+
+## Audyt plików
+
+`python3 audit_ridetube.py --download` pobiera wskazane pliki do katalogu tymczasowego, kontroluje rozmiary i sumy SHA256, identyfikatory oraz wersje wymaganych komponentów. Można też wskazać uprzednio pobrany katalog poleceniem `python3 audit_ridetube.py --input KATALOG`. Audyt techniczny nie jest zgodą na publikację.
 
 ## Kryteria odbioru
 
