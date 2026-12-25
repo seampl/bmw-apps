@@ -1,0 +1,64 @@
+name: Publish RideTube 0.7.4
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ridetube-074.yml']
+permissions:
+  contents: write
+concurrency: bmw-apps-catalog
+jobs:
+  publish:
+    if: github.repository == 'seampl/bmw-apps'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: seampl/bmw-apps
+    steps:
+      - name: Validate and merge packages
+        run: |
+          set -eu
+          gh release download catalog -p catalog.json -O previous.json
+          gh release download catalog -R seampl/cockpit-plus-pl -p catalog.json -O source.json
+          echo 'ab8a11e8bc1ad119723a51d34329510089a50c79da3bfdc8fda02be39e47b77e  source.json' | sha256sum -c -
+          mkdir packages
+          python3 - <<'PY'
+          import json, hashlib, urllib.request, urllib.parse, pathlib, tarfile
+          old, src = [json.load(open(f+'.json')) for f in ('previous','source')]
+          assert old['schema']==src['schema']==2
+          versions={'jap_ridetube':'0.7.4','jap-ridetube-d':'0.5.15','jap-node22':'22.23.4'}
+          ids=[e['id'] for e in old['components']]
+          assert len(set(ids))==len(ids)
+          for key,v in versions.items():
+              e,=[x for x in src['components'] if x['id']==key]
+              assert e['version']==v
+              a=e['artifact']
+              name=a['name']
+              assert name==key+'@'+v+'.tgz',name
+              print(name,a['url'],flush=True)
+              assert a['url'].startswith('https://github.com/')
+              data=urllib.request.urlopen(a['url'],timeout=90).read()
+              assert len(data)==a['size'] and hashlib.sha256(data).hexdigest()==a['sha256']
+              if key in ids:
+                  prior=next(x for x in old['components'] if x['id']==key)
+                  assert prior['artifact']['sha256']==a['sha256']
+                  continue
+              p=pathlib.Path('packages')/name
+              p.write_bytes(data)
+              with tarfile.open(p) as t:
+                  assert t.getmembers()
+              a['url']='https://github.com/seampl/bmw-apps/releases/download/rt-074-'+__import__('os').environ['GITHUB_SHA']+'/'+urllib.parse.quote(name,safe='')
+              old['components'].append(e)
+          json.dump(old,open('catalog.json','w'),ensure_ascii=False,indent=2)
+          PY
+      - name: Publish packages and verify catalog
+        run: |
+          set -eu
+          tag="rt-074-$GITHUB_SHA"
+          gh release create "$tag" packages/*.tgz previous.json catalog.json --target "$GITHUB_SHA" --prerelease --title "RideTube 0.7.4" --notes "RideTube i usługa z katalogu cockpit-plus-pl. Źródła GPL-3.0-or-later https://github.com/JustAnotherPU/ridetube/tree/v0.7.4 oraz https://github.com/nodejs/node/tree/v22.23.4. Obraz domyślnie na postoju."
+          gh release download "$tag" -p '*.tgz' -D verify
+          diff -qr packages verify
+          gh release download catalog -p catalog.json -O check.json
+          cmp previous.json check.json
+          gh release upload catalog catalog.json --clobber
+          gh release download catalog -p catalog.json -O live.json
+          cmp catalog.json live.json
